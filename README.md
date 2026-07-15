@@ -6,7 +6,7 @@
 
 ---
 
-## Resumen ejecutivo
+## Resumen
 
 DOLY es una plataforma web para gestión de asistencia vial y administración de servicios relacionados con clientes, empresas y recursos (vehículos, equipos y operadores). Está construida como una aplicación monolítica en Flask con SQLAlchemy (PostgreSQL) y una capa de frontend basada en plantillas Jinja2, SCSS y JavaScript estático.
 
@@ -141,19 +141,33 @@ Recomendación de producción:
 
 ---
 
-## Estructura del proyecto (resumen)
+## Estructura del proyecto (Backend Hexagonal | Frontend MVVM)
 
 ```
-DOLY/
-├─ app/
-│  ├─ __init__.py
-│  ├─ auth.py
-│  ├─ database.py
-│  ├─ models/ (entidades SQLAlchemy)
-│  ├─ templates/
-│  ├─ static/
-│  └─ utilities/
-└─ run.py
+DOLY
+├── .env
+├── .gitignore
+├── ARCHITECTURE.md
+├── DOLY.rar
+├── LICENSE
+├── Procfile
+├── README.md
+├── app
+│   ├── __init__.py
+│   ├── application
+│   ├── config.py
+│   ├── domain
+│   ├── gulpfile.js
+│   ├── infrastructure
+│   ├── presentation
+│   ├── static
+│   ├── templates
+│   ├── test
+│   ├── utilities
+│   ├── views.py
+│   └── views_client.py
+├── requirements.txt
+└── run.py
 ```
 
 (Ver árbol completo en la raíz del repo si lo necesitas en `tree.txt`)
@@ -198,7 +212,7 @@ DOLY/
 ## Contacto
 
 - Mantenedor: equipo DOLY (repositorio: `jr-devel/doly`)
-- Para incidencias: abrir issue en el repositorio o escribir a dolylogistic@gmail.com
+- Para incidencias: abrir issue en el repositorio o escribir a support@doly.mx
 
 ---
 
@@ -209,14 +223,7 @@ DOLY/
 
 ---
 
-Si quieres, genero también:
-- Un `README` en inglés.
-- Un `CONTRIBUTING.md` con normas de commits y PRs.
-- Un `tree.txt` automático con el árbol completo del proyecto.
-
----
-
-## Árbol completo del proyecto (estado actual)
+## Árbol completo del proyecto (version 0.0.1)
 
 ```
 DOLY/

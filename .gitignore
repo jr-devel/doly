@@ -1,15 +1,40 @@
-node_modules
-__pycache__
-__pycache__/*
-*.pyc
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Entorno virtual y secretos ----
 venv/
-venv/*
 .env
-.DS_Store
-package-lock.json
-package.json
+.env.*
+!.env.example          # sí commitea una plantilla sin valores reales
+
+# ---- Flask / runtime ----
+instance/
+*.log                   # ignora app/utilities/logs/data.log y demás
+
+# ---- Node (dependencias, nunca se commitean) ----
+node_modules/
+
+# ---- Editores / sistema operativo ----
 .idea/
-app/static/scss
-app/static/test
+.vscode/
+.DS_Store
+
+# ---- DECISIÓN de pipeline de assets (ver nota arriba) ----
+# Modo actual: se commitea el CSS compilado, se ignora el toolchain.
+# Para el modo convencional: borra este bloque y agrega en su lugar
+#   app/static/css/*.min.css
 gulpfile.js
+package.json
+package-lock.json
+app/static/scss/
+app/static/test/
+
+# ---- Docs internas ----
 Documentation/

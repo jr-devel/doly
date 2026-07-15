@@ -1,43 +1,69 @@
 import os
 from flask import Flask
+from flask_migrate import Migrate
 from dotenv import load_dotenv
-from flask_login import LoginManager
-import app.database as db
-import app.log_control as log
-from app.models import UserAccount
 
-login_manager = LoginManager()
+from app.config import get_config
+from app.infrastructure.persistence.database import db, init_db
+import app.infrastructure.persistence.orm  # registra todos los modelos en SQLAlchemy
 
-def register_blueprints(app: Flask) -> None:
-    """Registers all blueprints for the Flask application."""
-    from app.views import bp as bp_views
-    from app.auth import bp as bp_auth
-    from app.views_client import bp as bp_views_client
-    app.register_blueprint(bp_views)
-    app.register_blueprint(bp_auth)
-    app.register_blueprint(bp_views_client)
+# Adaptadores (infraestructura)
+from app.infrastructure.security.werkzeug_password_hasher import WerkzeugPasswordHasher
+from app.infrastructure.security.jwt_token_provider import JwtTokenProvider
+from app.infrastructure.persistence.repositories.unit_of_work import SqlAlchemyUnitOfWork
+from app.infrastructure.persistence.repositories.sqlalchemy_persona_repository import SqlAlchemyPersonaRepository
+from app.infrastructure.persistence.repositories.sqlalchemy_user_account_repository import SqlAlchemyUserAccountRepository
+from app.infrastructure.persistence.repositories.sqlalchemy_client_repository import SqlAlchemyClientRepository
 
-@login_manager.user_loader
-def user_loader(id_user) -> UserAccount:
-    return UserAccount.query.get(int(id_user))
+# Casos de uso (aplicación)
+from app.application.use_cases.register_user import RegisterUserUseCase
+from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
 
-def create_app() -> Flask:
-    """Creates and configures the Flask DOLY application."""
+# Presentación
+from app.presentation.api.auth_controller import create_auth_blueprint
+from app.presentation.api.errors import register_error_handlers
+
+
+def create_app(config_name: str | None = None) -> Flask:
     load_dotenv()
     app = Flask(__name__)
-    app.secret_key = os.getenv('SECRET_KEY')
-    # ----------------- Login Manager ----------------- #
-    login_manager.init_app(app)
-    login_manager.login_view = 'auth.login'
-    # --------------------- Test ---------------------- #
-    print(f"SECRET_KEY = {(os.getenv('SECRET_KEY')[:-4]).center(15, '*')}")
-    print(f"DATABASE_URL = {(os.getenv('DATABASE_URL')[:10]).center(15,'*')}")
-    # ------------------- Blueprints ------------------ #
-    register_blueprints(app)
-    # -------------- Initialize Database -------------- #
-    db.init_db(app)
-    # ------------------------------------------------- #
-    return app
+    cfg = get_config(config_name)
+    app.config.from_object(cfg)
 
-# Provide a default app instance for Flask CLI / WSGI deployments
-app = create_app()
+    init_db(app)
+
+    # ---- Flask-Migrate: expone los comandos `flask db ...` (Alembic) ----
+    # Necesita `db` ya vinculado (init_db) y que los modelos ORM estén
+    # importados arriba, para que el autogenerate "vea" todas las tablas.
+    Migrate(app, db)
+
+    # ---- CORS para el front React (Vite en :5173 por defecto) ----
+    try:
+        from flask_cors import CORS
+        CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
+    except ImportError:
+        pass  # instala flask-cors para habilitarlo
+
+    # ---- Composition root: se ELIGEN los adaptadores concretos aquí ----
+    hasher = WerkzeugPasswordHasher()
+    token_provider = JwtTokenProvider(secret=app.config["SECRET_KEY"],
+                                      expires_minutes=app.config["JWT_EXPIRES_MINUTES"])
+    app.token_provider = token_provider  # usado por @token_required
+
+    personas = SqlAlchemyPersonaRepository()
+    users = SqlAlchemyUserAccountRepository()
+    clients = SqlAlchemyClientRepository()
+    uow = SqlAlchemyUnitOfWork()
+
+    register_uc = RegisterUserUseCase(personas, users, clients, hasher, uow)
+    authenticate_uc = AuthenticateUserUseCase(users, hasher, token_provider)
+
+    # ---- Blueprints (API) ----
+    app.register_blueprint(create_auth_blueprint(register_uc, authenticate_uc))
+    register_error_handlers(app)
+
+    @app.get("/api/health")
+    def health():
+        return {"status": "ok"}, 200
+
+    return app

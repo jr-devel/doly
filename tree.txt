@@ -1,0 +1,234 @@
+DOLY
+Updated: 2026-06-09 - Project structure with complete ORM, repositories, and presentation layers
+├── .env
+├── .gitignore
+├── ARCHITECTURE.md
+├── DOLY.rar
+├── LICENSE
+├── Procfile
+├── README.md
+├── app
+│   ├── __init__.py
+│   ├── application
+│   │   ├── __init__.py
+│   │   ├── dto
+│   │   │   ├── __init__.py
+│   │   │   └── auth_dto.py
+│   │   ├── mapper
+│   │   ├── ports.py
+│   │   └── use_cases
+│   │       ├── auth.py
+│   │       ├── authenticate_user.py
+│   │       └── register_user.py
+│   ├── config.py
+│   ├── domain
+│   │   ├── __init__.py
+│   │   ├── entities
+│   │   │   ├── Assistance.py
+│   │   │   ├── AuditLog.py
+│   │   │   ├── Client.py
+│   │   │   ├── ClientType.py
+│   │   │   ├── Client_Vehicle.py
+│   │   │   ├── Communication.py
+│   │   │   ├── Company.py
+│   │   │   ├── Company_Employee.py
+│   │   │   ├── Discount.py
+│   │   │   ├── Employee.py
+│   │   │   ├── EmployeeType.py
+│   │   │   ├── Evidence.py
+│   │   │   ├── Invoice.py
+│   │   │   ├── MaintenanceLog.py
+│   │   │   ├── Notification.py
+│   │   │   ├── Payment.py
+│   │   │   ├── Persona.py
+│   │   │   ├── Resource.py
+│   │   │   ├── ResourceType.py
+│   │   │   ├── Resource_Company.py
+│   │   │   ├── Review.py
+│   │   │   ├── Service.py
+│   │   │   ├── ServiceType.py
+│   │   │   ├── Service_Discount.py
+│   │   │   ├── Session.py
+│   │   │   ├── Settings.py
+│   │   │   ├── Status.py
+│   │   │   ├── SubResourceType.py
+│   │   │   ├── Tracking.py
+│   │   │   ├── UserAccount.py
+│   │   │   ├── Vehicle.py
+│   │   │   ├── VehicleType.py
+│   │   │   └── __init__.py
+│   │   ├── events
+│   │   ├── exceptions.py
+│   │   ├── ports
+│   │   │   ├── __init__.py
+│   │   │   ├── client_repository.py
+│   │   │   ├── persona_repository.py
+│   │   │   └── user_account_repository.py
+│   │   └── services
+│   ├── gulpfile.js
+│   ├── infrastructure
+│   │   ├── __init__.py
+│   │   ├── logging
+│   │   │   ├── __init__.py
+│   │   │   └── log_control.py
+│   │   ├── messaging
+│   │   ├── persistence
+│   │   │   ├── database.py
+│   │   │   ├── orm
+│   │   │   │   ├── Assistance.py
+│   │   │   │   ├── AuditLog.py
+│   │   │   │   ├── Client.py
+│   │   │   │   ├── ClientType.py
+│   │   │   │   ├── Client_Vehicle.py
+│   │   │   │   ├── Communication.py
+│   │   │   │   ├── Company.py
+│   │   │   │   ├── Company_Employee.py
+│   │   │   │   ├── Discount.py
+│   │   │   │   ├── Employee.py
+│   │   │   │   ├── EmployeeType.py
+│   │   │   │   ├── Evidence.py
+│   │   │   │   ├── Invoice.py
+│   │   │   │   ├── MaintenanceLog.py
+│   │   │   │   ├── Notification.py
+│   │   │   │   ├── Payment.py
+│   │   │   │   ├── Persona.py
+│   │   │   │   ├── Resource.py
+│   │   │   │   ├── ResourceType.py
+│   │   │   │   ├── Resource_Company.py
+│   │   │   │   ├── Review.py
+│   │   │   │   ├── Service.py
+│   │   │   │   ├── ServiceType.py
+│   │   │   │   ├── Service_Discount.py
+│   │   │   │   ├── Session.py
+│   │   │   │   ├── Settings.py
+│   │   │   │   ├── Status.py
+│   │   │   │   ├── SubResourceType.py
+│   │   │   │   ├── Tracking.py
+│   │   │   │   ├── UserAccount.py
+│   │   │   │   ├── Vehicle.py
+│   │   │   │   └── VehicleType.py
+│   │   │   └── repositories
+│   │   │       ├── __init__.py
+│   │   │       ├── mappers.py
+│   │   │       ├── sqlalchemy_client_repository.py
+│   │   │       ├── sqlalchemy_persona_repository.py
+│   │   │       ├── sqlalchemy_user_account_repository.py
+│   │   │       └── unit_of_work.py
+│   │   ├── sap
+│   │   └── security
+│   │       ├── __init__.py
+│   │       ├── jwt_token_provider.py
+│   │       └── werkzeug_password_hasher.py
+│   ├── presentation
+│   │   ├── __init__.py
+│   │   ├── api
+│   │   │   ├── __init__.py
+│   │   │   ├── auth_controller.py
+│   │   │   ├── client.py
+│   │   │   ├── errors.py
+│   │   │   └── security.py
+│   │   └── web
+│   ├── static
+│   │   ├── css
+│   │   │   └── style.min.css
+│   │   ├── extras
+│   │   ├── img
+│   │   │   ├── logos
+│   │   │   │   ├── DOLY_LOGO-bg_aqua-font_orange.png
+│   │   │   │   ├── DOLY_LOGO-bg_aqua-font_orange_square.png
+│   │   │   │   ├── DOLY_LOGO-bg_black-font_orange.png
+│   │   │   │   ├── DOLY_LOGO-bg_black-font_orange_square.png
+│   │   │   │   ├── DOLY_LOGO-bg_orange-font_black.png
+│   │   │   │   ├── DOLY_LOGO-bg_orange-font_black_square.png
+│   │   │   │   ├── DOLY_LOGO-bg_white-font_black-Corporative.png
+│   │   │   │   ├── DOLY_LOGO-bg_white-font_black-Corporative2.png
+│   │   │   │   ├── DOLY_LOGO-bg_white-font_orange.png
+│   │   │   │   ├── DOLY_LOGO-bg_white-font_orange_square.png
+│   │   │   │   ├── DOLY_LOGO-extended.png
+│   │   │   │   └── ico
+│   │   │   │       ├── DOLY_LOGO-bg_aqua-font_orange.ico
+│   │   │   │       ├── DOLY_LOGO-bg_black-font_orange.ico
+│   │   │   │       ├── DOLY_LOGO-bg_orange-font_black.ico
+│   │   │   │       ├── DOLY_LOGO-bg_white-font_orange.ico
+│   │   │   │       └── DOLY_LOGO-extended.ico
+│   │   │   └── logos.rar
+│   │   ├── js
+│   │   │   ├── app.js
+│   │   │   ├── modernizr.js
+│   │   │   └── sw.js
+│   │   ├── logs
+│   │   ├── manifest.json
+│   │   ├── scss
+│   │   │   ├── base
+│   │   │   │   ├── _animations.scss
+│   │   │   │   ├── _globals.scss
+│   │   │   │   ├── _index.scss
+│   │   │   │   ├── _mixins.scss
+│   │   │   │   ├── _normalize.scss
+│   │   │   │   └── _variables.scss
+│   │   │   ├── layout
+│   │   │   │   ├── _index.scss
+│   │   │   │   ├── _landpage.scss
+│   │   │   │   ├── auth
+│   │   │   │   │   ├── _login.scss
+│   │   │   │   │   └── _signup.scss
+│   │   │   │   └── components
+│   │   │   │       ├── _footer.scss
+│   │   │   │       └── _navbar.scss
+│   │   │   └── style.scss
+│   │   └── video
+│   ├── templates
+│   │   ├── admin
+│   │   │   └── index.html
+│   │   ├── auth
+│   │   │   ├── login.html
+│   │   │   └── signup.html
+│   │   ├── base.html
+│   │   ├── client
+│   │   │   └── dashboard.html
+│   │   ├── footer.html
+│   │   ├── header.html
+│   │   ├── landpage
+│   │   │   ├── about.html
+│   │   │   ├── contact.html
+│   │   │   ├── help.html
+│   │   │   ├── index.html
+│   │   │   └── services.html
+│   │   └── utilities
+│   ├── test
+│   │   ├── test_conn.py
+│   │   └── test_env.py
+│   ├── utilities
+│   │   ├── Documentation
+│   │   │   ├── Architecture
+│   │   │   │   └── PWAarchitecture_112025.png
+│   │   │   ├── DOLY_LOGISTIC_DER_DETAILED.svg
+│   │   │   ├── Database
+│   │   │   │   ├── Catalog
+│   │   │   │   ├── Resume
+│   │   │   │   │   └── Main.png
+│   │   │   │   ├── Service
+│   │   │   │   │   ├── ServiceDCL.sql
+│   │   │   │   │   ├── ServiceDDL.sql
+│   │   │   │   │   ├── ServiceDML.sql
+│   │   │   │   │   └── operativeDatabaseModel.mdj
+│   │   │   │   └── utils
+│   │   │   │       ├── CardinalMap.md
+│   │   │   │       ├── EERD.md
+│   │   │   │       ├── EERD_CF.png
+│   │   │   │       ├── EERD_CF.svg
+│   │   │   │       ├── ERD.md
+│   │   │   │       ├── ERD_CF.png
+│   │   │   │       ├── ERD_CF.svg
+│   │   │   │       └── RelationalModel.md
+│   │   │   └── descriptions.json
+│   │   ├── Terms_and_Conditions_of_Service
+│   │   └── logs
+│   │       └── data.log
+│   ├── views.py
+│   └── views_client.py
+├── package-lock.json
+├── package.json
+├── requirements.txt
+├── run.py
+└── tree.txt
