@@ -5,6 +5,8 @@
 Usan repositorios en memoria. Nunca se conectan a una base de datos.
 """
 import os
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -44,6 +46,23 @@ class ArranqueSeguroTest(unittest.TestCase):
             with self.subTest(valor=valor), self.assertRaisesRegex(RuntimeError, "production"):
                 iniciar(valor, DYNO="web.1")
         self.assertFalse(iniciar("production", DYNO="web.1").debug)
+
+
+class ClavesEnPantallaTest(unittest.TestCase):
+    def ejecutar(self, **variables):
+        programa = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_env.py")
+        return subprocess.run([sys.executable, programa], env={**os.environ, **variables},
+                              capture_output=True, text=True, timeout=30)
+
+    def test_el_programa_de_entorno_no_muestra_las_claves(self):
+        r = self.ejecutar(SECRET_KEY="clave-falsa-123", DATABASE_URL="postgresql://u:clave-falsa-456@h/b")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.count("definida"), 2)
+        self.assertNotIn("clave-falsa", r.stdout + r.stderr)
+
+    def test_el_programa_de_entorno_avisa_si_falta_una_clave(self):
+        r = self.ejecutar(SECRET_KEY="", DATABASE_URL="postgresql://u:clave-falsa-456@h/b")
+        self.assertIn("SECRET_KEY: falta", r.stdout)
 
 
 class CuentasConBloqueo(Cuentas):
