@@ -3,7 +3,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional, List
 
-VALID_ROLES = ['client', 'employee', 'company_admin', 'sys_admin', 'audit_admin', 'support_staff']
+# El registro es público: solo crea clientes. Los demás roles se asignan por invitación (RN-023, RS-009).
+PUBLIC_ROLES = ['client']
 _EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 _USERNAME_RE = re.compile(r'^[A-Za-z0-9_]+$')
 _PASSWORD_SAFE_RE = re.compile(r"^[^'\";\\<>]*$")
@@ -41,7 +42,7 @@ class RegisterRequest:
             e.append("La contraseña debe tener al menos 8 caracteres.")
         elif not _PASSWORD_SAFE_RE.match(self.password):
             e.append("La contraseña contiene caracteres no permitidos.")
-        if self.role not in VALID_ROLES:
+        if self.role not in PUBLIC_ROLES:
             e.append("El rol seleccionado no es válido.")
         return e
 

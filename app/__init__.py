@@ -3,7 +3,7 @@ from flask import Flask
 from flask_migrate import Migrate
 from dotenv import load_dotenv
 
-from app.config import get_config
+from app.config import get_config, get_secret_key
 from app.infrastructure.persistence.database import db, init_db
 import app.infrastructure.persistence.orm  # registra todos los modelos en SQLAlchemy
 
@@ -29,6 +29,7 @@ def create_app(config_name: str | None = None) -> Flask:
     app = Flask(__name__)
     cfg = get_config(config_name)
     app.config.from_object(cfg)
+    app.config["SECRET_KEY"] = get_secret_key()
 
     init_db(app)
 
