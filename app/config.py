@@ -35,4 +35,12 @@ class TestConfig(Config):
 _MAP = {"development": DevConfig, "production": ProdConfig, "testing": TestConfig}
 
 def get_config(name: str | None = None) -> type[Config]:
-    return _MAP.get(name or os.getenv("FLASK_ENV", "development"), DevConfig)
+    """Devuelve la configuración del entorno o impide el inicio (RS-024).
+    No elige una por defecto: suponer «development» dejaría activa la depuración en producción."""
+    env = (name or os.getenv("FLASK_ENV", "")).strip()
+    if env not in _MAP:
+        raise RuntimeError(f"Falta FLASK_ENV o no es válida. Usa una de estas: {', '.join(_MAP)}.")
+    # Heroku define DYNO en todos sus procesos. Ahí solo se admite la configuración de producción.
+    if os.getenv("DYNO") and env != "production":
+        raise RuntimeError(f"FLASK_ENV vale «{env}» en Heroku. Debe ser «production».")
+    return _MAP[env]

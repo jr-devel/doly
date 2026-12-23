@@ -75,7 +75,7 @@ class Cuentas(UserAccountRepository):
     def exists_username(self, username):
         return self.find_by_username(username) is not None
 
-    find_by_id = None
+    find_by_id = lock_and_exists_role = None
 
 
 class Clientes(ClientRepository):

@@ -14,22 +14,25 @@ from app.infrastructure.persistence.repositories.unit_of_work import SqlAlchemyU
 from app.infrastructure.persistence.repositories.sqlalchemy_persona_repository import SqlAlchemyPersonaRepository
 from app.infrastructure.persistence.repositories.sqlalchemy_user_account_repository import SqlAlchemyUserAccountRepository
 from app.infrastructure.persistence.repositories.sqlalchemy_client_repository import SqlAlchemyClientRepository
+from app.infrastructure.persistence.repositories.sqlalchemy_audit_log_repository import SqlAlchemyAuditLogRepository
 
 # Casos de uso (aplicación)
 from app.application.use_cases.register_user import RegisterUserUseCase
 from app.application.use_cases.authenticate_user import AuthenticateUserUseCase
+from app.application.use_cases.create_first_admin import CreateFirstAdminUseCase
 
 # Presentación
 from app.presentation.api.auth_controller import create_auth_blueprint
 from app.presentation.api.errors import register_error_handlers
+from app.presentation.cli.admin_commands import create_first_admin_command
 
 
 def create_app(config_name: str | None = None) -> Flask:
     load_dotenv()
     app = Flask(__name__)
-    cfg = get_config(config_name)
-    app.config.from_object(cfg)
-    app.config["SECRET_KEY"] = get_secret_key()
+    secret_key = get_secret_key()
+    app.config.from_object(get_config(config_name))
+    app.config["SECRET_KEY"] = secret_key
 
     init_db(app)
 
@@ -62,6 +65,10 @@ def create_app(config_name: str | None = None) -> Flask:
     # ---- Blueprints (API) ----
     app.register_blueprint(create_auth_blueprint(register_uc, authenticate_uc))
     register_error_handlers(app)
+
+    # ---- Comandos del servidor ----
+    first_admin_uc = CreateFirstAdminUseCase(personas, users, SqlAlchemyAuditLogRepository(), hasher, uow)
+    app.cli.add_command(create_first_admin_command(first_admin_uc))
 
     @app.get("/api/health")
     def health():

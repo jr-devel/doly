@@ -1,4 +1,5 @@
 from typing import Optional
+from sqlalchemy import text
 from app.domain.entities.UserAccount import UserAccount
 from app.domain.ports.user_account_repository import UserAccountRepository
 from app.infrastructure.persistence.database import db
@@ -24,3 +25,9 @@ class SqlAlchemyUserAccountRepository(UserAccountRepository):
         return db.session.query(
             UserORM.query.filter_by(username=username).exists()
         ).scalar()
+
+    def lock_and_exists_role(self, role: str) -> bool:
+        # Sin el bloqueo, dos ejecuciones a la vez verían cero cuentas y crearían dos.
+        # Se libera al confirmar o revertir; mientras tanto se puede seguir leyendo.
+        db.session.execute(text("LOCK TABLE useraccount IN SHARE ROW EXCLUSIVE MODE"))
+        return db.session.query(UserORM.query.filter_by(role=role).exists()).scalar()

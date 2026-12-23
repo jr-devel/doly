@@ -17,3 +17,7 @@ class UserAccountRepository(ABC):
     def find_by_id(self, id_user: int) -> Optional[UserAccount]:
         """Busca una Cuenta de Usuario por su ID. Devuelve None si no existe."""
         ...
+    @abstractmethod
+    def lock_and_exists_role(self, role: str) -> bool:
+        """Impide altas simultáneas hasta cerrar la transacción e indica si ya hay una cuenta con ese rol."""
+        ...
