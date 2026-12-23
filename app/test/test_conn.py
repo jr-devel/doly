@@ -11,7 +11,9 @@ def load_dotenv_file():
         print(f"No se pudo cargar el archivo .env\nException: {e}")
     return load_dotenv
 
-def test_conn():
+# El nombre no empieza con "test" para que pytest no la ejecute: se conecta a la base real.
+# Se usa solo a mano: python app/test/test_conn.py
+def check_conn():
     if load_dotenv_file():
         dsn = os.getenv('DATABASE_URL')
         try:
@@ -23,8 +25,9 @@ def test_conn():
                     return True
             print("✅ Conectado correctamente a la base de datos Neon.tech")
         except Exception as e:
-            print("❌ Error al conectar con Neon.tech:", e)
+            # El mensaje original puede incluir la dirección de la base con su contraseña.
+            print(f"❌ Error al conectar con Neon.tech: {type(e).__name__}. Revisa DATABASE_URL y la red.")
             return False
 
 if __name__ == '__main__':
-    print(f"Conexion exitosa: {test_conn()}")
+    print(f"Conexion exitosa: {check_conn()}")

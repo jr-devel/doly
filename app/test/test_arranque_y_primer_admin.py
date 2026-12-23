@@ -49,10 +49,10 @@ class ArranqueSeguroTest(unittest.TestCase):
 
 
 class ClavesEnPantallaTest(unittest.TestCase):
-    def ejecutar(self, **variables):
-        programa = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_env.py")
-        return subprocess.run([sys.executable, programa], env={**os.environ, **variables},
-                              capture_output=True, text=True, timeout=30)
+    def ejecutar(self, archivo="test_env.py", **variables):
+        programa = os.path.join(os.path.dirname(os.path.abspath(__file__)), archivo)
+        return subprocess.run([sys.executable, programa], env={**os.environ, "PYTHONUTF8": "1", **variables},
+                              capture_output=True, text=True, encoding="utf-8", timeout=30)
 
     def test_el_programa_de_entorno_no_muestra_las_claves(self):
         r = self.ejecutar(SECRET_KEY="clave-falsa-123", DATABASE_URL="postgresql://u:clave-falsa-456@h/b")
@@ -63,6 +63,16 @@ class ClavesEnPantallaTest(unittest.TestCase):
     def test_el_programa_de_entorno_avisa_si_falta_una_clave(self):
         r = self.ejecutar(SECRET_KEY="", DATABASE_URL="postgresql://u:clave-falsa-456@h/b")
         self.assertIn("SECRET_KEY: falta", r.stdout)
+
+    def test_el_programa_de_conexion_no_muestra_la_direccion(self):
+        # La dirección está mal escrita a propósito: falla antes de usar la red.
+        r = self.ejecutar("test_conn.py", DATABASE_URL="postgresq//u:clave-falsa-789@servidor-falso/b")
+        self.assertIn("Error al conectar", r.stdout)
+        self.assertNotRegex(r.stdout + r.stderr, "clave-falsa|servidor-falso")
+
+    def test_pytest_no_ejecuta_la_conexion(self):
+        from app.test import test_conn
+        self.assertEqual([n for n in dir(test_conn) if n.lower().startswith("test")], [])
 
 
 class CuentasConBloqueo(Cuentas):
