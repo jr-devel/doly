@@ -70,6 +70,14 @@ class ClavesEnPantallaTest(unittest.TestCase):
         self.assertIn("Error al conectar", r.stdout)
         self.assertNotRegex(r.stdout + r.stderr, "clave-falsa|servidor-falso")
 
+    def test_la_conexion_admite_la_direccion_de_sqlalchemy(self):
+        from app.test import test_conn
+        with patch.dict(os.environ, DATABASE_URL="postgresql+psycopg2://u:c@h/b"), \
+                patch.object(test_conn, "load_dotenv_file", lambda: True), \
+                patch.object(test_conn.db, "connect", side_effect=OSError) as conectar, patch("builtins.print"):
+            self.assertFalse(test_conn.check_conn())
+        conectar.assert_called_once_with("postgresql://u:c@h/b")
+
     def test_pytest_no_ejecuta_la_conexion(self):
         from app.test import test_conn
         self.assertEqual([n for n in dir(test_conn) if n.lower().startswith("test")], [])

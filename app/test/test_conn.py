@@ -15,7 +15,8 @@ def load_dotenv_file():
 # Se usa solo a mano: python app/test/test_conn.py
 def check_conn():
     if load_dotenv_file():
-        dsn = os.getenv('DATABASE_URL')
+        # SQLAlchemy admite "postgresql+psycopg2://"; psycopg2 solo entiende "postgresql://".
+        dsn = os.getenv('DATABASE_URL', '').replace('postgresql+psycopg2://', 'postgresql://', 1)
         try:
             with db.connect(dsn) as conn:
                 with conn.cursor() as c:
